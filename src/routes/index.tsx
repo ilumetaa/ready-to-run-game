@@ -1,23 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type ComponentType } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "SMASHDOWN - Voxel Demolition" },
+      { name: "description", content: "Voxel demolition sandbox with ragdolls, vehicles and PVP." },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+// The game is browser-only, so it loads on the client (same boot as the original main.tsx).
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const [Game, setGame] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    Promise.all([import("../lib/localMp"), import("../game/GameApp")]).then(([mp, g]) => {
+      mp.installLocalMultiplayer();
+      setGame(() => g.default);
+    });
+  }, []);
+  return Game ? <Game /> : null;
 }

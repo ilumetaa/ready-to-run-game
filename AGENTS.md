@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game
+- Uploaded SMASHDOWN game lives unchanged in src/game and src/lib/{localMp,mpServer}.ts; the / route loads it client-only. Why: user asked to run it without code changes.
